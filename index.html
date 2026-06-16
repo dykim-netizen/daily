@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>다영 주간 일지</title>
+<style>
+  :root{
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --ink: #2A2521;
+    --ink-soft: #6B6258;
+    --ink-faint: #A39A8F;
+    --line: #E8E2D8;
+    --accent: #3C3489;
+    --accent-soft: #EEEDFE;
+    --done: #1D9E75;
+    --done-soft: #E1F5EE;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:36px 24px 80px;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:24px;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--accent);
+    font-weight:600;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  h1{
+    font-size:24px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .header-actions{display:flex;gap:8px;}
+
+  .btn{
+    border:none;
+    border-radius:7px;
+    padding:9px 16px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#2D2666;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft);}
+  .btn-ghost:hover{background:#fff;}
+  .btn-icon{
+    background:none;border:none;color:var(--ink-faint);cursor:pointer;
+    font-size:13px;padding:4px 8px;
+  }
+  .btn-icon:hover{color:var(--ink);}
+
+  .week-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 24px 24px;
+    margin-bottom:20px;
+  }
+  .week-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .week-head-left{display:flex;align-items:center;gap:12px;}
+  .week-dates{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .week-dates input[type="date"]{
+    border:none;
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink);
+    background:transparent;
+    padding:2px 0;
+    width:140px;
+  }
+  .week-dates .lbl{font-size:11px;color:var(--ink-faint);font-weight:600;}
+  .week-due{font-size:12px;color:var(--ink-soft);}
+  .week-due input[type="date"]{
+    border:none;background:transparent;font-size:12px;color:var(--ink-soft);
+    width:120px;padding:2px 0;
+  }
+
+  .columns{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:18px;
+  }
+  .col-title{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:4px;
+  }
+  .col-title span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .col-title .add-item{
+    background:none;border:none;color:var(--accent);cursor:pointer;
+    font-size:12px;font-weight:600;padding:2px 4px;flex-shrink:0;
+  }
+
+  .item{
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    margin-bottom:6px;
+    padding:6px 8px;
+    border-radius:7px;
+  }
+  .item:hover{background:var(--bg);}
+  .item .time-input{
+    flex-shrink:0;
+    width:54px;
+    border:none;
+    background:transparent;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    padding:3px 2px;
+    font-family:inherit;
+  }
+  .item .time-input:focus{outline:none;}
+  .item-text-wrap{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .item textarea{
+    flex:1;
+    border:none;
+    background:transparent;
+    font-size:13.5px;
+    font-family:inherit;
+    color:var(--ink);
+    resize:none;
+    padding:2px 0;
+    line-height:1.5;
+    overflow:hidden;
+  }
+  .item textarea:focus{outline:none;}
+  .item .del{
+    background:none;border:none;color:var(--ink-faint);cursor:pointer;
+    font-size:12px;padding:2px 4px;opacity:0;flex-shrink:0;
+  }
+  .item:hover .del{opacity:1;}
+  .item .del:hover{color:#993556;}
+
+  .color-toolbar{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    opacity:0;
+    flex-shrink:0;
+  }
+  .item:hover .color-toolbar, .color-toolbar.open{opacity:1;}
+  .color-toolbar .swatch{
+    width:13px;height:13px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    cursor:pointer;
+    padding:0;
+    flex-shrink:0;
+  }
+  .color-toolbar .u-btn{
+    width:18px;height:18px;
+    border:none;background:none;
+    font-size:12px;font-weight:700;
+    text-decoration:underline;
+    color:var(--ink-faint);
+    cursor:pointer;
+    line-height:1;
+    padding:0;
+  }
+  .color-toolbar .u-btn:hover{color:var(--ink);}
+
+  .memo-col textarea.memo-item{
+    background:var(--bg);
+    border-radius:7px;
+    padding:8px 10px;
+  }
+
+  .empty-col{
+    font-size:12px;
+    color:var(--ink-faint);
+    padding:8px;
+  }
+
+  .week-delete-btn{
+    background:none;border:none;color:var(--ink-faint);cursor:pointer;
+    font-size:12px;
+  }
+  .week-delete-btn:hover{color:#993556;}
+
+  .add-week-wrap{text-align:center;margin-top:8px;}
+
+  .hint{font-size:12px;color:var(--ink-faint);margin-top:24px;text-align:center;}
+
+  @media (max-width:900px){
+    .columns{grid-template-columns:1fr;}
+    .wrap{padding:24px 16px 60px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">People Team</div>
+      <h1>다영 주간 일지</h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="export-btn">백업 내보내기</button>
+      <button class="btn btn-ghost" id="import-btn">백업 불러오기</button>
+      <input type="file" id="import-file" accept=".json" style="display:none">
+      <button class="btn btn-primary" id="add-week-btn">+ 새 주 추가</button>
+    </div>
+  </header>
+
+  <div id="weeks"></div>
+
+  <p class="hint">기록은 이 브라우저에만 저장됩니다. 다른 기기에서 보거나 백업하려면 "백업 내보내기"로 JSON 파일을 받아두세요.</p>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'dayoung_weekly_log_v1';
+
+function uid(){ return Date.now() + Math.floor(Math.random()*1000); }
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(weeks));
+}
+
+let weeks = load();
+
+function newWeek(){
+  return {
+    id: uid(),
+    weekStart: todayStr(),
+    dueDate: '',
+    thisWeek: [],
+    timeNotes: [],
+    memos: [],
+  };
+}
+
+function newItem(text='', depth=0, time=''){
+  return { id: uid(), text, checked: false, depth, time, color: '', underline: false };
+}
+
+if(weeks.length === 0){
+  weeks.push(newWeek());
+}
+
+const weeksEl = document.getElementById('weeks');
+
+function render(){
+  weeksEl.innerHTML = '';
+  weeks
+    .slice()
+    .sort((a,b) => (b.weekStart || '').localeCompare(a.weekStart || ''))
+    .forEach(week => weeksEl.appendChild(renderWeek(week)));
+}
+
+function renderWeek(week){
+  const card = document.createElement('div');
+  card.className = 'week-card';
+  card.dataset.weekId = week.id;
+
+  card.innerHTML = `
+    <div class="week-head">
+      <div class="week-head-left">
+        <div class="week-dates">
+          <span class="lbl">이번주(월)</span>
+          <input type="date" class="week-start-input" value="${week.weekStart || ''}">
+        </div>
+        <div class="week-dates">
+          <span class="lbl">Due Date</span>
+          <input type="date" class="week-due-input" value="${week.dueDate || ''}">
+        </div>
+      </div>
+      <button class="week-delete-btn">주 삭제</button>
+    </div>
+    <div class="columns">
+      <div class="col" data-key="thisWeek">
+        <p class="col-title"><span class="t">이번주 할 일</span><button class="add-item">+ 추가</button></p>
+        <div class="item-list"></div>
+      </div>
+      <div class="col" data-key="timeNotes">
+        <p class="col-title"><span class="t">시간별 메모</span><button class="add-item">+ 추가</button></p>
+        <div class="item-list"></div>
+      </div>
+      <div class="col memo-col" data-key="memos">
+        <p class="col-title"><span class="t">할 일 List</span><button class="add-item">+ 추가</button></p>
+        <div class="item-list"></div>
+      </div>
+    </div>
+  `;
+
+  // date inputs
+  card.querySelector('.week-start-input').addEventListener('change', e => {
+    week.weekStart = e.target.value;
+    save();
+    render();
+  });
+  card.querySelector('.week-due-input').addEventListener('change', e => {
+    week.dueDate = e.target.value;
+    save();
+  });
+
+  card.querySelector('.week-delete-btn').addEventListener('click', () => {
+    if(confirm('이 주의 기록을 삭제할까요?')){
+      weeks = weeks.filter(w => w.id !== week.id);
+      save();
+      render();
+    }
+  });
+
+  ['thisWeek','timeNotes','memos'].forEach(key => {
+    const col = card.querySelector(`.col[data-key="${key}"]`);
+    const list = col.querySelector('.item-list');
+    const isMemo = key === 'memos';
+    const isTimeCol = key === 'timeNotes';
+
+    function renderList(){
+      list.innerHTML = '';
+      if(week[key].length === 0){
+        const empty = document.createElement('div');
+        empty.className = 'empty-col';
+        empty.textContent = '메모가 없습니다.';
+        list.appendChild(empty);
+        return;
+      }
+      week[key].forEach(item => list.appendChild(renderItem(item, key, isMemo, isTimeCol)));
+    }
+
+    const SWATCHES = ['', '#D85A30', '#1D9E75', '#378ADD', '#BA7517', '#993556'];
+
+    function renderItem(item, key, isMemo, isTimeCol){
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.style.marginLeft = (item.depth || 0) * 22 + 'px';
+
+      if(isTimeCol){
+        const timeInput = document.createElement('input');
+        timeInput.type = 'text';
+        timeInput.className = 'time-input';
+        timeInput.placeholder = '시간';
+        timeInput.value = item.time || '';
+        timeInput.addEventListener('input', () => {
+          item.time = timeInput.value;
+          save();
+        });
+        timeInput.addEventListener('keydown', e => {
+          if(e.key === 'Enter'){
+            e.preventDefault();
+            ta.focus();
+          }
+        });
+        row.appendChild(timeInput);
+      }
+
+      const ta = document.createElement('textarea');
+      ta.value = item.text;
+      ta.rows = 1;
+      ta.className = isMemo ? 'memo-item' : '';
+      ta.placeholder = isTimeCol ? '내용을 입력하세요' : '메모를 입력하세요';
+      applyItemStyle(ta, item);
+      autoGrow(ta);
+      ta.addEventListener('input', () => {
+        item.text = ta.value;
+        autoGrow(ta);
+        save();
+      });
+      ta.addEventListener('keydown', e => {
+        if(e.key === 'Tab'){
+          e.preventDefault();
+          if(e.shiftKey){
+            item.depth = Math.max(0, (item.depth || 0) - 1);
+          } else {
+            item.depth = Math.min(5, (item.depth || 0) + 1);
+          }
+          save();
+          renderList();
+          focusItem(item.id);
+          return;
+        }
+        if(e.key === 'Enter' && !e.shiftKey){
+          e.preventDefault();
+          addItemAfter(key, item.id, item.depth || 0);
+        }
+        if(e.key === 'Backspace' && ta.value === ''){
+          e.preventDefault();
+          removeItem(key, item.id);
+        }
+      });
+      row.appendChild(ta);
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'color-toolbar';
+      SWATCHES.forEach(c => {
+        const sw = document.createElement('button');
+        sw.className = 'swatch';
+        sw.style.background = c || '#FFFFFF';
+        sw.style.borderColor = c ? c : 'var(--line)';
+        sw.title = c ? '글자색' : '기본색';
+        sw.addEventListener('click', () => {
+          item.color = c;
+          applyItemStyle(ta, item);
+          save();
+        });
+        toolbar.appendChild(sw);
+      });
+      const uBtn = document.createElement('button');
+      uBtn.className = 'u-btn';
+      uBtn.textContent = 'U';
+      uBtn.title = '밑줄';
+      uBtn.addEventListener('click', () => {
+        item.underline = !item.underline;
+        applyItemStyle(ta, item);
+        save();
+      });
+      toolbar.appendChild(uBtn);
+      row.appendChild(toolbar);
+
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.textContent = '삭제';
+      del.addEventListener('click', () => {
+        removeItem(key, item.id);
+      });
+      row.appendChild(del);
+
+      return row;
+    }
+
+    function applyItemStyle(ta, item){
+      ta.style.color = item.color || '';
+      ta.style.textDecoration = item.underline ? 'underline' : '';
+    }
+
+    function removeItem(key, id){
+      const idx = week[key].findIndex(i => i.id === id);
+      week[key] = week[key].filter(i => i.id !== id);
+      save();
+      renderList();
+      if(idx > 0){
+        focusEnd(week[key][idx-1] ? week[key][idx-1].id : null);
+      }
+    }
+
+    function focusEnd(id){
+      if(!id) return;
+      requestAnimationFrame(() => {
+        const idx = week[key].findIndex(i => i.id === id);
+        const rows = list.querySelectorAll('.item textarea');
+        if(rows[idx]){
+          rows[idx].focus();
+          rows[idx].setSelectionRange(rows[idx].value.length, rows[idx].value.length);
+        }
+      });
+    }
+
+    function addItemAfter(key, afterId, depth=0){
+      const idx = week[key].findIndex(i => i.id === afterId);
+      const item = newItem('', depth);
+      week[key].splice(idx+1, 0, item);
+      save();
+      renderList();
+      focusItem(item.id);
+    }
+
+    function focusItem(id){
+      requestAnimationFrame(() => {
+        const idx = week[key].findIndex(i => i.id === id);
+        const rows = list.querySelectorAll('.item textarea');
+        if(rows[idx]) rows[idx].focus();
+      });
+    }
+
+    col.querySelector('.add-item').addEventListener('click', () => {
+      const lastDepth = week[key].length ? (week[key][week[key].length-1].depth || 0) : 0;
+      const item = newItem('', lastDepth);
+      week[key].push(item);
+      save();
+      renderList();
+      focusItem(item.id);
+    });
+
+    renderList();
+  });
+
+  return card;
+}
+
+function autoGrow(ta){
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+
+document.getElementById('add-week-btn').addEventListener('click', () => {
+  const w = newWeek();
+  weeks.push(w);
+  save();
+  render();
+});
+
+document.getElementById('export-btn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(weeks, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `weekly_log_backup_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('import-btn').addEventListener('click', () => {
+  document.getElementById('import-file').click();
+});
+document.getElementById('import-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(!Array.isArray(data)) throw new Error('invalid');
+      if(confirm(`${data.length}개의 주간 기록을 불러옵니다. 기존 기록과 합쳐집니다. 계속할까요?`)){
+        const existingIds = new Set(weeks.map(w => w.id));
+        weeks = weeks.concat(data.filter(w => !existingIds.has(w.id)));
+        save();
+        render();
+      }
+    }catch(err){
+      alert('올바른 백업 파일이 아닙니다.');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+render();
+</script>
+</body>
+</html>
